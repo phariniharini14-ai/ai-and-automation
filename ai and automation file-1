@@ -1,0 +1,39 @@
+import streamlit as st
+from openai import OpenAI
+import os
+st.set_page_config(page_title="AI Automator", page_icon="")
+st.title(" AI Task Automator")
+client = OpenAI(api_key=st.secrets["OPENAI_API_KEY"])
+def automate_email(content):
+    return f"Status: Email sent with content: '{content[:30]}...'"
+def generate_report(topic):
+    return f"Status: Report on {topic} generated and saved."
+user_input = st.text_input("What task should I automate today?"
+if st.button("Run Automation"):
+    if user_input:
+        with st.spinner("AI is thinking..."):
+            # Call the AI to interpret the user's request
+            response = client.chat.completions.create(
+                model="gpt-4o",
+                messages=[
+                    {"role": "system", "content": "You are an automation assistant. Decide if the user wants to 'email' or 'report'."},
+                    {"role": "user", "content": user_input}
+                ]
+            )
+            
+            ai_decision = response.choices[0].message.content
+            st.write(f"*AI Decision:* {ai_decision}"
+            if "email" in ai_decision.lower():
+                result = automate_email(user_input)
+                st.success(result)
+            elif "report" in ai_decision.lower():
+                result = generate_report(user_input)
+                st.info(result)
+            else:
+                st.warning("Task recognized, but no specific tool is mapped for this action.")
+    else:
+               st.error("please enter a command")
+
+
+
+        st.error("Please enter a command.")
